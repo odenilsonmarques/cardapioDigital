@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>Cardapio Digital</title>
+</head>
+
+<body>
+    <main id="app">
+        <section class="items">
+            <h4>{{ message }}</h4>
+
+            <!-- usamos o v-for para iterar sobre o array de cardapios -->
+            <!-- usamos o v-on:click para alternar o estado "active" do cardapio, pois nao sabemos se ele esta ativo(true) ou nao(false) -->
+            <!-- usamos o v-bind:class para adicionar a classe 'selected' quando cardapio.active for true (Lembrando que esta classe está definida no css com borda azul) -->
+            <div class="product" v-for="cardapio in cardapios" v-on:click="cardapio.active = !cardapio.active"
+                v-bind:class="cardapio.active ? 'selected' : ''">
+
+                <div class="photo">
+                    <img :src="cardapio.photo" :alt="cardapio.name">
+                </div>
+
+                <div class="description">
+                    <span class="name">{{cardapio.name}}</span>
+                    <span class="price">{{cardapio.price}}</span>
+
+                    <!-- usamos o v-if para exibir a área de quantidade somente quando o cardapio estiver ativo (selecionado) -->
+                    <div class="quantity-area" v-if="cardapio.active">
+                        <!-- usamos o v-on:click para incrementar e decrementar a quantidade do cardapio(obs: no lugar do v-on:click poderiamos usar o @click) -->
+                        <!-- usamos o .stop para evitar que o clique no botão também altere o estado "active" do cardapio -->
+                        <!-- usamos o :disabled para desabilitar o botão de decrementar quando a quantidade for menor ou igual a zero  -->
+                        <button v-on:click.stop="cardapio.quantity--" :disabled="cardapio.quantity <= 1">-</button>
+                        <span class="quantity">{{cardapio.quantity}}</span>
+                        <button v-on:click.stop="cardapio.quantity++">+</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- usamos o v-if para exibir a seção de resumo somente quando houver cardapios selecionados (total() > 0) -->
+        <section class="summary" v-if="total() > 0">
+            <strong>Resumo do pedido</strong>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- usamos o v-for para iterar sobre o array de cardapios -->
+                    <tr v-for="cardapio in cardapios">
+
+                        <template v-if="cardapio.active">
+                            <!-- usamos o template que um elemento (pai)que não será renderizado no HTML, mas que nos permite agrupar múltiplos elementos -->
+                            <!-- usamos o v-if para exibir somente os cardapios que estão ativos (selecionados) -->
+                            <td>{{cardapio.name}} x {{cardapio.quantity}}</td>
+                            <td>R$ {{(cardapio.price * cardapio.quantity).toFixed(2)}}</td>
+                        </template>
+
+
+                        <!-- poderia ser assim: -->
+                        <!-- usamos o v-if para exibir somente os cardapios que estiverem ativos (selecionados) -->
+                        <!-- <td v-if="cardapio.active">{{cardapio.name}} x {{cardapio.quantity}}</td>
+                        <td v-if="cardapio.active">R$ {{(cardapio.price * cardapio.quantity).toFixed(2)}}</td> -->
+                    </tr>
+
+                    <tr>
+                        <th>Total</th>
+                        <th>{{ total() }}</th>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="scripts.js"></script>
+</body>
+
+</html>
